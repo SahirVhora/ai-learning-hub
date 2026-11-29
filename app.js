@@ -587,7 +587,7 @@ function updateProgress() {
 
 // ── RADAR CHART (Skills Proficiency) ─────────────────────────────
 function renderRadarChart() {
-    if (!currentPath) return;
+    if (!currentPath || typeof window.Chart !== 'function') return;
     const canvasId = 'skills-radar-chart';
     let canvas = document.getElementById(canvasId);
 
