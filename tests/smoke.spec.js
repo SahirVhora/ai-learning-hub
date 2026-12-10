@@ -17,3 +17,16 @@ test('home, search, and learning path work without page errors', async ({ page }
   await expect(page.locator('.topic-card').first()).toBeVisible();
   expect(errors).toEqual([]);
 });
+
+test('the learning path stays usable when the chart script is unavailable', async ({ page }) => {
+  await page.route('https://cdn.jsdelivr.net/npm/chart.js@*/dist/chart.umd.min.js', route => route.abort());
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  await page.goto('/index.html');
+
+  await page.locator('.path-card[data-level="beginner"]').click();
+  await expect(page.locator('#progress-text')).toContainText('Complete');
+  await expect(page.locator('.topic-card').first()).toBeVisible();
+  await expect(page.locator('#skills-radar-chart')).toHaveCount(0);
+  expect(errors).toEqual([]);
+});
